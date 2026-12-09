@@ -5,18 +5,18 @@ Base: aplicación entregada por la docente (index.html, styles.css, app.js y sup
 
 ## Funcionalidades seleccionadas
 
-| Código | Funcionalidad | Nivel | Puntos |
+| Código | Funcionalidad | Nivel |
 |---|---|---|---|
-| F11 | Reprogramar una cita | A | 3 |
-| F21 | Generar reporte de citas por periodo | A | 3 |
-| F29 | Bloquear horario no disponible | A | 3 |
-| F30 | Validar reglas de anticipación y cancelación | A | 3 |
-| F13 | Buscar citas por fecha o estado | M | 2 |
-| F14 | Administrar especialidades | M | 2 |
-| F15 | Administrar médicos | M | 2 |
-| F22 | Exportar reporte a CSV | M | 2 |
-| F27 | Consultar historial de citas | M | 2 |
-| F28 | Registrar observación administrativa | M | 2 |
+| F11 | Reprogramar una cita | A |
+| F21 | Generar reporte de citas por periodo | A |
+| F29 | Bloquear horario no disponible | A |
+| F30 | Validar reglas de anticipación y cancelación | A |
+| F13 | Buscar citas por fecha o estado | M |
+| F14 | Administrar especialidades | M |
+| F15 | Administrar médicos | M |
+| F22 | Exportar reporte a CSV | M |
+| F27 | Consultar historial de citas | M |
+| F28 | Registrar observación administrativa | M |
 
 ## Historial de versiones
 
