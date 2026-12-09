@@ -6,7 +6,7 @@ Base: aplicación entregada por la docente (index.html, styles.css, app.js y sup
 ## Funcionalidades seleccionadas
 
 | Código | Funcionalidad | Nivel |
-|---|---|---|---|
+|---|---|---|
 | F11 | Reprogramar una cita | A |
 | F21 | Generar reporte de citas por periodo | A |
 | F29 | Bloquear horario no disponible | A |
