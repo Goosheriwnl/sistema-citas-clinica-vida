@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clínica Vida — Gestión de citas</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">+</span><span>Clínica <b>Vida</b><small>Gestión de citas · v1.2</small></span></a>
+    <div id="session-area" class="session-area"></div>
+  </header>
+
+  <main class="container">
+    <section id="setup-warning" class="notice hidden">
+      <h2>Falta conectar Supabase</h2>
+      <p>Abre <code>app.js</code> y reemplaza <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> por los datos de tu proyecto Supabase.</p>
+    </section>
+
+    <!-- ACCESO (F01, F02) -->
+    <section id="auth-view" class="auth-layout">
+      <div class="hero">
+        <span class="eyebrow">ATENCIÓN MÁS SIMPLE</span>
+        <h1>Tu salud, tus citas,<br><em>todo en un solo lugar.</em></h1>
+        <p>Reserva, reprograma y consulta tus citas médicas de forma sencilla.</p>
+        <div class="hero-points"><span>✓ Reserva en línea</span><span>✓ Reprogramación</span><span>✓ Historial seguro</span></div>
+      </div>
+      <div class="panel auth-panel">
+        <div class="tabs">
+          <button class="tab active" type="button" data-tab="login">Iniciar sesión</button>
+          <button class="tab" type="button" data-tab="register">Crear cuenta</button>
+        </div>
+        <form id="login-form" class="form">
+          <h2>Bienvenido</h2><p class="muted">Ingresa con tu correo y contraseña.</p>
+          <label>Correo electrónico<input id="login-email" type="email" required autocomplete="email" placeholder="tu@correo.com"></label>
+          <label>Contraseña<input id="login-password" type="password" required autocomplete="current-password" placeholder="Tu contraseña"></label>
+          <button id="login-submit" class="btn primary full" type="submit">Ingresar</button>
+        </form>
+        <form id="register-form" class="form hidden">
+          <h2>Crea tu cuenta</h2><p class="muted">Regístrate como paciente.</p>
+          <label>Nombre completo<input id="register-name" required maxlength="100" placeholder="Nombre y apellidos"></label>
+          <label>Correo electrónico<input id="register-email" type="email" required autocomplete="email" placeholder="tu@correo.com"></label>
+          <label>Contraseña<input id="register-password" type="password" minlength="8" required autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label>
+          <button class="btn primary full" type="submit">Crear cuenta</button>
+          <p class="hint">Por seguridad, la cuenta nueva tendrá el rol de paciente.</p>
+        </form>
+      </div>
+    </section>
+
+    <section id="app-view" class="hidden">
+      <div class="welcome-row">
+        <div><span class="eyebrow">PANEL DE CONTROL</span><h1 id="welcome-title">Hola</h1><p class="muted" id="welcome-subtitle"></p></div>
+        <span id="role-chip" class="chip">Paciente</span>
+      </div>
+
+      <!-- ===================== PACIENTE ===================== -->
+      <section id="patient-view" class="hidden">
+        <div class="section-heading"><div><h2>Reservar una cita</h2><p class="muted">Selecciona la especialidad, el médico y el horario.</p></div></div>
+        <form id="booking-form" class="panel booking-grid">
+          <label>Especialidad<select id="service-select" required><option value="">Selecciona especialidad</option></select></label>
+          <label>Médico<select id="doctor-select" required disabled><option value="">Primero selecciona especialidad</option></select></label>
+          <label>Fecha<input id="appointment-date" type="date" required></label>
+          <label>Hora<select id="time-select" required><option value="">Selecciona hora</option></select></label>
+          <label class="wide">Motivo de consulta<textarea id="reason" rows="2" maxlength="500" placeholder="Describe brevemente el motivo (opcional)"></textarea></label>
+          <div class="wide form-footer"><span class="hint" id="rules-hint">Duración referencial: 30 minutos.</span><button id="booking-submit" class="btn primary" type="submit">Confirmar cita</button></div>
+        </form>
+
+        <div class="section-heading"><div><h2>Mis citas</h2><p class="muted">Consulta tus próximas citas o revisa tu historial.</p></div><button id="refresh-patient" class="btn secondary" type="button">Actualizar</button></div>
+        <div class="toolbar">
+          <div class="pill-tabs" id="appt-tabs">
+            <button class="pill-tab active" type="button" data-view="upcoming" id="tab-upcoming">Próximas</button>
+            <button class="pill-tab" type="button" data-view="history" id="tab-history">Historial</button>
+          </div>
+          <div class="filter-group">
+            <input id="filter-date" type="date" aria-label="Filtrar por fecha">
+            <select id="filter-status" aria-label="Filtrar por estado">
+              <option value="">Todos los estados</option>
+              <option value="confirmed">Confirmada</option>
+              <option value="completed">Atendida</option>
+              <option value="cancelled">Cancelada</option>
+            </select>
+            <button id="filter-clear" class="btn secondary sm" type="button">Limpiar</button>
+          </div>
+        </div>
+        <p id="filter-summary" class="hint"></p>
+        <div id="my-appointments" class="appointment-list"></div>
+      </section>
+
+      <!-- ===================== ADMINISTRADOR ===================== -->
+      <section id="admin-view" class="hidden">
+        <div class="stats-grid four" id="admin-stats"></div>
+
+        <div class="section-heading"><div><h2>Reporte de citas por periodo</h2><p class="muted">Filtra por rango de fechas y estado; exporta el resultado a CSV.</p></div>
+          <div class="action-row"><button id="export-csv" class="btn primary" type="button">Exportar CSV</button><button id="refresh-admin" class="btn secondary" type="button">Actualizar</button></div></div>
+        <div class="panel filter-bar">
+          <label>Desde<input id="report-from" type="date"></label>
+          <label>Hasta<input id="report-to" type="date"></label>
+          <label>Estado<select id="report-status"><option value="">Todos los estados</option><option value="confirmed">Confirmada</option><option value="completed">Atendida</option><option value="cancelled">Cancelada</option></select></label>
+          <div class="filter-actions"><button id="report-clear" class="btn secondary" type="button">Limpiar filtros</button></div>
+        </div>
+        <p id="report-message" class="hint"></p>
+        <div class="panel table-wrap"><table><thead><tr><th>Fecha y hora</th><th>Paciente</th><th>Médico</th><th>Especialidad</th><th>Motivo / observación</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="admin-appointments"></tbody></table></div>
+
+        <div class="admin-columns">
+          <div class="panel" id="block-panel"><h3>Bloquear horario no disponible</h3>
+            <form id="block-form" class="form compact">
+              <label>Médico<select id="block-doctor" required></select></label>
+              <label>Fecha<input id="block-date" type="date" required></label>
+              <div class="two"><label>Desde<select id="block-time" required></select></label>
+              <label>Hasta (incluida)<select id="block-time-end"></select></label></div>
+              <label>Motivo<input id="block-reason" maxlength="120" placeholder="Ej. Reunión médica"></label>
+              <button class="btn primary" type="submit">Bloquear horario</button>
+            </form><div id="block-list" class="simple-list"></div></div>
+
+          <div class="panel" id="rules-panel"><h3>Reglas de anticipación y cancelación</h3>
+            <form id="rules-form" class="form compact">
+              <label>Anticipación mínima para reservar o reprogramar (horas)<input id="rule-min-booking" type="number" min="0" max="168" required></label>
+              <label>Máximo de días por adelantado para reservar<input id="rule-max-days" type="number" min="1" max="365" required></label>
+              <label>Anticipación mínima para cancelar o reprogramar una cita (horas)<input id="rule-min-cancel" type="number" min="0" max="168" required></label>
+              <button class="btn primary" type="submit">Guardar reglas</button>
+            </form></div>
+        </div>
+
+        <div class="admin-columns">
+          <div class="panel"><h3>Administrar médicos</h3><form id="doctor-form" class="form compact">
+            <label>Nombre del médico<input id="doctor-name" required maxlength="100" placeholder="Dra. Ana Pérez"></label>
+            <label>Especialidad<select id="doctor-service" required></select></label>
+            <button class="btn primary" type="submit">Agregar médico</button>
+          </form><div id="doctor-list" class="simple-list"></div></div>
+          <div class="panel"><h3>Administrar especialidades</h3><form id="service-form" class="form compact">
+            <label>Nombre<input id="service-name" required maxlength="80" placeholder="Cardiología"></label>
+            <label>Descripción<input id="service-description" maxlength="180" placeholder="Atención del corazón"></label>
+            <button class="btn primary" type="submit">Agregar especialidad</button>
+          </form><div id="service-list" class="simple-list"></div></div>
+        </div>
+      </section>
+    </section>
+    <div id="toast" class="toast hidden" role="status"></div>
+  </main>
+
+  <!-- Modal: reprogramar (F11) -->
+  <div id="reschedule-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reschedule-title">
+    <div class="modal">
+      <div class="modal-header"><h3 id="reschedule-title">Reprogramar cita</h3><button class="icon-btn" type="button" data-close="reschedule-modal" aria-label="Cerrar">×</button></div>
+      <form id="reschedule-form" class="form">
+        <input type="hidden" id="reschedule-id"><input type="hidden" id="reschedule-doctor">
+        <p id="reschedule-info" class="muted"></p>
+        <div class="two"><label>Nueva fecha<input id="reschedule-date" type="date" required></label>
+        <label>Nueva hora<select id="reschedule-time" required><option value="">Selecciona hora</option></select></label></div>
+        <p class="hint" id="reschedule-hint"></p>
+        <div class="modal-footer"><button class="btn secondary" type="button" data-close="reschedule-modal">Cancelar</button><button id="reschedule-submit" class="btn primary" type="submit">Guardar cambio</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: observación administrativa (F28) -->
+  <div id="note-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="note-title">
+    <div class="modal">
+      <div class="modal-header"><h3 id="note-title">Observación administrativa</h3><button class="icon-btn" type="button" data-close="note-modal" aria-label="Cerrar">×</button></div>
+      <form id="note-form" class="form">
+        <input type="hidden" id="note-id">
+        <p id="note-info" class="muted"></p>
+        <label>Observación (no clínica, máximo 300 caracteres)<textarea id="note-text" rows="3" maxlength="300" placeholder="Ej. Paciente confirmó por teléfono"></textarea></label>
+        <div class="modal-footer"><button class="btn secondary" type="button" data-close="note-modal">Cancelar</button><button id="note-submit" class="btn primary" type="submit">Guardar observación</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: editar especialidad o médico (F14, F15) -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+    <div class="modal">
+      <div class="modal-header"><h3 id="edit-title">Editar</h3><button class="icon-btn" type="button" data-close="edit-modal" aria-label="Cerrar">×</button></div>
+      <form id="edit-form" class="form">
+        <input type="hidden" id="edit-kind"><input type="hidden" id="edit-id">
+        <label id="edit-name-label">Nombre<input id="edit-name" required maxlength="100"></label>
+        <label id="edit-extra-label">Descripción<input id="edit-description" maxlength="180"></label>
+        <label id="edit-service-label" class="hidden">Especialidad<select id="edit-service"></select></label>
+        <div class="modal-footer"><button class="btn secondary" type="button" data-close="edit-modal">Cancelar</button><button id="edit-submit" class="btn primary" type="submit">Guardar cambios</button></div>
+      </form>
+    </div>
+  </div>
+
+  <footer>Proyecto académico de Calidad de Software · Clínica Vida · Datos ficticios</footer>
+  <script src="app.js"></script>
+</body>
+</html>
