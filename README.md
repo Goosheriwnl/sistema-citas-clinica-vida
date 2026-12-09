@@ -1,9 +1,9 @@
 # Clínica Vida — Sistema de citas médicas (versión individual 1.2)
 
 Autor: Gustavo Sánchez Chambi · Calidad de Software · USIL
-Base: aplicación entregada por la docente (index.html, styles.css, app.js y supabase.sql), corregida y ampliada.
+Base: aplicación entregada por la docente (index.html, styles.css, app.js y supabase.sql).
 
-## Funcionalidades seleccionadas (24 puntos)
+## Funcionalidades seleccionadas
 
 | Código | Funcionalidad | Nivel | Puntos |
 |---|---|---|---|
